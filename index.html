@@ -1,0 +1,191 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KAWAIL ♡ Mon petit monde</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#fff5fa;color:#73566b;font-family:Arial,sans-serif}
+header{text-align:center;background:#f8dce9;padding:25px 12px;border-radius:0 0 30px 30px}
+h1{font-size:38px;margin:5px;color:#bd779d}
+header p{margin:5px}
+nav{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;padding:15px}
+button{border:0;border-radius:22px;padding:12px 16px;background:#f4d8e8;color:#805a73;cursor:pointer;font-size:14px}
+button:hover{background:#e9bfd8}
+main{max-width:850px;margin:auto;padding:15px}
+section{display:none;background:white;padding:22px;border-radius:25px;margin-bottom:18px;box-shadow:0 4px 15px #e9cbdc}
+section.active{display:block}
+h2{color:#c17ca2}
+input,textarea{width:100%;padding:13px;border:1px solid #efd3e2;border-radius:15px;margin:8px 0;font:inherit}
+textarea{min-height:100px}
+.card{background:#fff3f8;border-radius:20px;padding:16px;margin:12px 0}
+.card img{max-width:100%;border-radius:15px}
+.small{font-size:12px;color:#aa8a9e}
+footer{text-align:center;padding:25px;color:#bd8ba8}
+</style>
+</head>
+<body>
+<header>
+<h1>🎀 KAWAIL ♡</h1>
+<p>わたしの小さな世界</p>
+<p>Mon petit monde tout doux 🌸</p>
+</header>
+
+<nav>
+<button onclick="show('accueil')">🏠 Accueil</button>
+<button onclick="show('journal')">📔 Journal</button>
+<button onclick="show('famille')">🏡 Famille</button>
+<button onclick="show('copines')">👯 Copines</button>
+<button onclick="show('parents')">💌 Parents</button>
+<button onclick="show('inspi')">🧸 Inspirations</button>
+<button onclick="show('favoris')">⭐ Favoris</button>
+</nav>
+
+<main>
+<section id="accueil" class="active">
+<h2>🌷 Bienvenue dans KAWAIL !</h2>
+<p>Ton petit univers rempli de souvenirs, de douceur et de jolies images.</p>
+<div class="card">🎀 <b>Mon journal</b><p>Garde tes plus beaux souvenirs.</p><button onclick="show('journal')">Ouvrir ♡</button></div>
+<div class="card">🏡 <b>Ma famille</b><p>Retrouve ton espace familial.</p><button onclick="show('famille')">Ouvrir ♡</button></div>
+<div class="card">🧸 <b>Mes inspirations</b><p>Découvre de jolies images.</p><button onclick="show('inspi')">Explorer ♡</button></div>
+</section>
+
+<section id="journal">
+<h2>📔 Mon journal intime</h2>
+<p>Crée tes propres cartes souvenirs !</p>
+<input id="titre" placeholder="Titre de mon souvenir...">
+<textarea id="souvenir" placeholder="Raconte ton souvenir..."></textarea>
+<input id="photo" placeholder="Lien d'une image (facultatif)">
+<button onclick="creerCarte()">Créer ma carte 🎀</button>
+<div id="cartes"></div>
+</section>
+
+<section id="famille">
+<h2>🏡 Notre petit cocon familial</h2>
+<p>Un espace pour les souvenirs de toute la famille.</p>
+<div id="messagesFamille"></div>
+<textarea id="texteFamille" placeholder="Écris un petit message..."></textarea>
+<button onclick="envoyer('Famille')">Ajouter 💗</button>
+<p class="small">Ces messages sont enregistrés sur cet appareil, pas envoyés aux autres membres.</p>
+</section>
+
+<section id="copines">
+<h2>👯 Mon coin copines</h2>
+<p>Un petit espace pour préparer des souvenirs entre amies.</p>
+<textarea id="texteCopines" placeholder="Écris ton idée ou ton souvenir..."></textarea>
+<button onclick="envoyer('Copines')">Ajouter 🌷</button>
+<div id="messagesCopines"></div>
+<p class="small">Espace local de démonstration, sans envoi à d'autres personnes.</p>
+</section>
+
+<section id="parents">
+<h2>💌 Mon espace parents</h2>
+<p>Prépare un petit mot pour tes parents.</p>
+<input id="emailParents" type="email" placeholder="Adresse e-mail de tes parents">
+<textarea id="texteParents" placeholder="Ton petit message..."></textarea>
+<button onclick="preparerMail()">Préparer mon e-mail 💌</button>
+<p class="small">L'e-mail sera préparé dans ton application de messagerie. Demande à ton papa ou ta maman de vérifier avant l'envoi.</p>
+</section>
+
+<section id="inspi">
+<h2>🧸 Mes inspirations</h2>
+<p>Recherche des images sur Wikimedia Commons.</p>
+<input id="recherche" placeholder="Ex : fleurs roses, kawaii, Japon...">
+<button onclick="rechercher()">Rechercher 🔎</button>
+<div id="resultats"></div>
+</section>
+
+<section id="favoris">
+<h2>⭐ Mes images préférées</h2>
+<div id="listeFavoris"></div>
+</section>
+</main>
+
+<footer>
+KAWAIL ♡ Créé avec douceur 🌸
+</footer>
+
+<script>
+function show(id){
+document.querySelectorAll('main section').forEach(s=>s.classList.remove('active'));
+document.getElementById(id).classList.add('active');
+if(id==='favoris') afficherFavoris();
+}
+function lire(k){try{return JSON.parse(localStorage.getItem(k)||'[]')}catch(e){return []}}
+function sauver(k,v){localStorage.setItem(k,JSON.stringify(v))}
+function creerCarte(){
+let t=document.getElementById('titre').value.trim();
+let s=document.getElementById('souvenir').value.trim();
+let p=document.getElementById('photo').value.trim();
+if(!t&&!s){alert('Écris un petit souvenir !');return}
+let cartes=lire('kawail_cartes');
+cartes.unshift({t,s,p});
+sauver('kawail_cartes',cartes);
+document.getElementById('titre').value='';
+document.getElementById('souvenir').value='';
+document.getElementById('photo').value='';
+afficherCartes();
+}
+function afficherCartes(){
+let el=document.getElementById('cartes');
+el.innerHTML='';
+lire('kawail_cartes').forEach((c,i)=>{
+let d=document.createElement('div');d.className='card';
+let h=document.createElement('h3');h.textContent='🎀 '+c.t;d.appendChild(h);
+let p=document.createElement('p');p.textContent=c.s;d.appendChild(p);
+if(c.p){let img=document.createElement('img');img.src=c.p;img.alt='Image du souvenir';d.appendChild(img)}
+let b=document.createElement('button');b.textContent='Supprimer';b.onclick=()=>{let a=lire('kawail_cartes');a.splice(i,1);sauver('kawail_cartes',a);afficherCartes()};d.appendChild(b);
+el.appendChild(d);
+});
+}
+function envoyer(g){
+let id=g==='Famille'?'texteFamille':'texteCopines';
+let zone=document.getElementById(id);
+let msg=zone.value.trim();if(!msg)return;
+let a=lire('kawail_'+g);a.unshift(msg);sauver('kawail_'+g,a);zone.value='';afficherMessages(g);
+}
+function afficherMessages(g){
+let el=document.getElementById(g==='Famille'?'messagesFamille':'messagesCopines');el.innerHTML='';
+lire('kawail_'+g).forEach(m=>{let d=document.createElement('div');d.className='card';d.textContent=m;el.appendChild(d)});
+}
+function preparerMail(){
+let email=document.getElementById('emailParents').value.trim();
+let msg=document.getElementById('texteParents').value.trim();
+if(!email||!msg){alert('Ajoute une adresse et un message.');return}
+if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){alert('Vérifie l’adresse e-mail.');return}
+location.href='mailto:'+encodeURIComponent(email)+'?subject='+encodeURIComponent('Un petit mot de KAWAIL')+'&body='+encodeURIComponent(msg);
+}
+async function rechercher(){
+let q=document.getElementById('recherche').value.trim();
+if(!q)return;
+let el=document.getElementById('resultats');el.textContent='Recherche en cours... 🌸';
+try{
+let url='https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrsearch='+encodeURIComponent(q+' filetype:bitmap')+'&gsrnamespace=6&gsrlimit=12&prop=imageinfo&iiprop=url&iiurlwidth=350&format=json&origin=*';
+let r=await fetch(url);let data=await r.json();el.innerHTML='';
+let pages=Object.values(data.query?.pages||{});
+if(!pages.length){el.textContent='Aucune image trouvée. Essaie un autre mot.';return}
+pages.forEach(item=>{
+let src=item.imageinfo?.[0]?.thumburl||item.imageinfo?.[0]?.url;
+if(!src)return;
+let d=document.createElement('div');d.className='card';
+let img=document.createElement('img');img.src=src;img.alt=item.title;d.appendChild(img);
+let p=document.createElement('p');p.textContent=item.title.replace('File:','');d.appendChild(p);
+let b=document.createElement('button');b.textContent='♡ Ajouter aux favoris';b.onclick=()=>{let a=lire('kawail_favoris');if(!a.includes(src)){a.push(src);sauver('kawail_favoris',a)}b.textContent='Ajouté ! ♡'};d.appendChild(b);
+el.appendChild(d);
+});
+}catch(e){el.textContent='La recherche ne fonctionne pas pour le moment. Réessaie plus tard.'}
+}
+function afficherFavoris(){
+let el=document.getElementById('listeFavoris');el.innerHTML='';
+lire('kawail_favoris').forEach(src=>{
+let d=document.createElement('div');d.className='card';
+let img=document.createElement('img');img.src=src;img.alt='Image favorite';d.appendChild(img);
+let b=document.createElement('button');b.textContent='Retirer des favoris';b.onclick=()=>{sauver('kawail_favoris',lire('kawail_favoris').filter(x=>x!==src));afficherFavoris()};d.appendChild(b);el.appendChild(d);
+});
+}
+afficherCartes();afficherMessages('Famille');afficherMessages('Copines');
+</script>
+</body>
+</html>
